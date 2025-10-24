@@ -1,6 +1,8 @@
 package main
 
-func main() {
-	// initialize route
+import "github.com/Luiz-Hen-Reis/gocrypto/internal/router"
 
+func main() {
+
+	router.Initialize()
 }
