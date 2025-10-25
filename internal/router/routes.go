@@ -19,7 +19,7 @@ func initializeRoutes(r *gin.Engine) {
 		})
 
 		v1.GET("/coins", handlers.ListCoinsHandler)
-		v1.GET("/coins/:coinId", handlers.GetCoinByIdHandler) // listar uma moeda
-		v1.GET("/price", handlers.ListCoinsHandler) // listar cotação baseado em parametros da url
+		v1.GET("/coins/:coinId", handlers.GetCoinByIdHandler)
+		v1.GET("/prices", handlers.ListPricesHandler)
 	}
 }
