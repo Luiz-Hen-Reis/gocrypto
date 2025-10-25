@@ -3,6 +3,7 @@ package utils
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"time"
 )
@@ -22,11 +23,24 @@ func FetchJSON(url string, target interface{}) error {
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("resposta inesperada da API: %d", resp.StatusCode)
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return fmt.Errorf("erro ao ler corpo da resposta: %v", err)
 	}
 
-	if err := json.NewDecoder(resp.Body).Decode(target); err != nil {
+	if resp.StatusCode != http.StatusOK {
+		var apiError struct {
+			Error string `json:"error"`
+		}
+
+		 if err := json.Unmarshal(body, &apiError); err == nil && apiError.Error != "" {
+        return fmt.Errorf("%s", apiError.Error)
+    }
+
+		return fmt.Errorf("resposta inesperada da API (%d): %s", resp.StatusCode, string(body))
+	}
+
+	if err := json.Unmarshal(body, target); err != nil {
 		return fmt.Errorf("erro ao decodificar JSON: %w", err)
 	}
 
