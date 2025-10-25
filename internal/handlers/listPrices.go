@@ -11,6 +11,10 @@ import (
 
 func ListPricesHandler(ctx *gin.Context) {
 	coinsIdsList := ctx.QueryArray("coins")
+	if len(coinsIdsList) == 0 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nenhuma moeda informada"})
+		return
+	}
 
 	ids := strings.Join(coinsIdsList, ",")
 
