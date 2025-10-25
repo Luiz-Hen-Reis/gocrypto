@@ -10,19 +10,20 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-const baseUrl = "https://api.coingecko.com/api/v3"
 
 func ListCoinsHandler(ctx *gin.Context) {
+	
 	pageStr := ctx.DefaultQuery("page", "1")
 	limitStr := ctx.DefaultQuery("limit", "10")
-
+	
 	page, err1 := strconv.Atoi(pageStr)
 	limit, err2 := strconv.Atoi(limitStr)
-
+	
 	if err1 != nil || err2 != nil || page < 1 || limit < 1 {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parâmetros inválidos"})
     return
 	}
+	
 
 	url := fmt.Sprintf(
 		"%s/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=%d&page=%d&sparkline=false",
