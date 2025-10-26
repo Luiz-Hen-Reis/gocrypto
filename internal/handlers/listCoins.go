@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/Luiz-Hen-Reis/gocrypto/internal/helpers"
 	"github.com/Luiz-Hen-Reis/gocrypto/internal/models"
 	"github.com/Luiz-Hen-Reis/gocrypto/internal/utils"
 	"github.com/gin-gonic/gin"
@@ -34,7 +35,7 @@ func ListCoinsHandler(ctx *gin.Context) {
 
 	var coins []models.Coin
 	if err := utils.FetchJSON(url, &coins); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		helpers.SendError(ctx, http.StatusInternalServerError, err.Error())
 		return
 	}
 

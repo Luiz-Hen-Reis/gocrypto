@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/Luiz-Hen-Reis/gocrypto/internal/helpers"
 	"github.com/Luiz-Hen-Reis/gocrypto/internal/models"
 	"github.com/Luiz-Hen-Reis/gocrypto/internal/utils"
 	"github.com/gin-gonic/gin"
@@ -34,7 +35,7 @@ func GetCoinByIdHandler(ctx *gin.Context) {
 	}
 
 	if err := utils.FetchJSON(url, &raw); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		helpers.SendError(ctx, http.StatusInternalServerError, err.Error())
 		return
 	}
 
@@ -48,6 +49,5 @@ func GetCoinByIdHandler(ctx *gin.Context) {
 		Low24h:       raw.MarketData.Low24h["usd"],
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"data": coin})
-
+	helpers.SendSuccess(ctx, coin)
 }

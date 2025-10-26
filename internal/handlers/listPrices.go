@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/Luiz-Hen-Reis/gocrypto/internal/helpers"
 	"github.com/Luiz-Hen-Reis/gocrypto/internal/utils"
 	"github.com/gin-gonic/gin"
 )
@@ -27,9 +28,9 @@ func ListPricesHandler(ctx *gin.Context) {
 	var prices map[string]map[string]float64
 
 	if err := utils.FetchJSON(url, &prices); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		helpers.SendError(ctx, http.StatusInternalServerError, err.Error())
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"data": prices})
+	helpers.SendSuccess(ctx, prices)
 }
