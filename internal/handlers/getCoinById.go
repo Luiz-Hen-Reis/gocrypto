@@ -3,6 +3,7 @@ package handlers
 import (
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/Luiz-Hen-Reis/gocrypto/internal/helpers"
 	"github.com/Luiz-Hen-Reis/gocrypto/internal/models"
@@ -19,6 +20,12 @@ func GetCoinByIdHandler(ctx *gin.Context) {
 		baseUrl,
 		coinId,
 	)
+	cacheKey := fmt.Sprintf("coin_%v", coinId)
+	if cached, found := cacheClient.Get(cacheKey); found {
+		fmt.Printf("RETORNANDO O OBJETO CACHEADO %v\n", cacheKey)
+		helpers.SendSuccess(ctx, cached)
+		return
+	}
 
 	var raw struct {
 		Id     string `json:"id"`
@@ -48,6 +55,9 @@ func GetCoinByIdHandler(ctx *gin.Context) {
 		High24h:      raw.MarketData.High24h["usd"],
 		Low24h:       raw.MarketData.Low24h["usd"],
 	}
+
+	fmt.Printf("CACHEANDO O OBJETO %v\n ...", cacheKey)
+	cacheClient.Set(cacheKey, coin, 5 * time.Minute)
 
 	helpers.SendSuccess(ctx, coin)
 }

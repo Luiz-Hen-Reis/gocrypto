@@ -8,6 +8,8 @@ import (
 )
 
 func initializeRoutes(r *gin.Engine) {
+	handlers.InitializeHandlers()
+
 	basePath := "/api/v1"
 
 	v1 := r.Group(basePath)
