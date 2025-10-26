@@ -11,7 +11,16 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-
+// GetCoinByIdHandler godoc
+// @Summary Retorna informações detalhadas de uma moeda específica
+// @Description Busca informações completas de uma moeda (id, nome, símbolo, imagem e preços em USD) a partir do CoinGecko.
+// @Tags Coins
+// @Accept  json
+// @Produce  json
+// @Param   coinId path string true "ID da moeda (ex: bitcoin, ethereum)"
+// @Success 200 {object} models.SuccessResponse{data=models.Coin}
+// @Failure 500 {object} models.ErrorResponse
+// @Router /coins/{coinId} [get]
 func GetCoinByIdHandler(ctx *gin.Context) {
 	coinId := ctx.Param("coinId")
 

@@ -1,4 +1,143 @@
+basePath: /api/v1
+definitions:
+  models.Coin:
+    properties:
+      current_price:
+        type: number
+      high_24h:
+        type: number
+      id:
+        type: string
+      image:
+        type: string
+      low_24h:
+        type: number
+      name:
+        type: string
+      symbol:
+        type: string
+    type: object
+  models.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  models.PagedCoinsResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/models.Coin'
+        type: array
+      limit:
+        type: integer
+      page:
+        type: integer
+    type: object
+  models.SuccessResponse:
+    properties:
+      data: {}
+    type: object
+host: localhost:8080
 info:
   contact: {}
-paths: {}
+  description: API simples que consome dados de criptomoedas da CoinGecko
+  title: GoCrypto API
+  version: "1.0"
+paths:
+  /coins:
+    get:
+      consumes:
+      - application/json
+      description: Retorna uma lista de moedas paginada com base na API CoinGecko
+      parameters:
+      - description: 'Número da página (padrão: 1)'
+        in: query
+        name: page
+        type: integer
+      - description: 'Quantidade de registros por página (padrão: 10)'
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PagedCoinsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Lista moedas com paginação
+      tags:
+      - Coins
+  /coins/{coinId}:
+    get:
+      consumes:
+      - application/json
+      description: Busca informações completas de uma moeda (id, nome, símbolo, imagem
+        e preços em USD) a partir do CoinGecko.
+      parameters:
+      - description: 'ID da moeda (ex: bitcoin, ethereum)'
+        in: path
+        name: coinId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Coin'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Retorna informações detalhadas de uma moeda específica
+      tags:
+      - Coins
+  /prices:
+    get:
+      consumes:
+      - application/json
+      description: Busca os preços atuais em USD e BRL das moedas informadas, com
+        cache de 5 minutos.
+      parameters:
+      - collectionFormat: csv
+        description: 'Lista de IDs de moedas (ex: bitcoin,ethereum)'
+        in: query
+        items:
+          type: string
+        name: coins
+        required: true
+        type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PagedCoinsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Retorna preços atuais de moedas específicas
+      tags:
+      - Prices
 swagger: "2.0"

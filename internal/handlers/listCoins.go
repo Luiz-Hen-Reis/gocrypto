@@ -12,7 +12,18 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-
+// ListCoinsHandler godoc
+// @Summary Lista moedas com paginação
+// @Description Retorna uma lista de moedas paginada com base na API CoinGecko
+// @Tags Coins
+// @Accept  json
+// @Produce  json
+// @Param page query int false "Número da página (padrão: 1)"
+// @Param limit query int false "Quantidade de registros por página (padrão: 10)"
+// @Success 200 {object} models.PagedCoinsResponse
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /coins [get]
 func ListCoinsHandler(ctx *gin.Context) {
 	
 	pageStr := ctx.DefaultQuery("page", "1")
